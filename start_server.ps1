@@ -1,0 +1,34 @@
+# Confirm not in environment
+deactivate 2>$null
+
+# Remove previous build if there
+cd C:\
+Remove-Item -Path "C:\git\stable-audio-3" -Recurse -Force -ErrorAction SilentlyContinue
+
+# Fresh clone
+cd C:\git
+git clone https://github.com/Stability-AI/stable-audio-3.git
+cd C:\git\stable-audio-3
+
+# Let uv create the default .venv (Python 3.10) and install all repo extras FIRST
+uv sync --extra ui --extra lora
+
+# Activate .venv
+.\.venv\Scripts\Activate.ps1
+
+# Overwrite with CUDA 12.8 PyTorch 2.7.1
+uv pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+
+# Install the matching cp310 + torch2.7 FlashAttention wheel
+uv pip install --force-reinstall --no-deps https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.4.10/flash_attn-2.8.2+cu128torch2.7-cp310-cp310-win_amd64.whl
+
+# Wait in the background for port 7860, then open the browser
+Start-Job -ScriptBlock {
+    while (-not (Test-NetConnection -ComputerName 127.0.0.1 -Port 7860 -InformationLevel Quiet)) {
+        Start-Sleep -Seconds 2
+    }
+    Start-Process "http://127.0.0.1:7860"
+} | Out-Null
+
+# Run directly with python
+python run_gradio.py --model medium
