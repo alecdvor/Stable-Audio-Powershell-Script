@@ -1,4 +1,4 @@
-# Confirm not in environment
+# Confirm not in virtual environment
 deactivate 2>$null
 
 # Remove previous build if there
