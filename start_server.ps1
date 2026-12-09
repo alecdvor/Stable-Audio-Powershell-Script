@@ -1,3 +1,6 @@
+# Python should be installed from official release installer https://www.python.org/downloads/
+# Must be registered for access to model https://huggingface.co/stabilityai/stable-audio-3-medium
+
 # Confirm not in virtual environment
 deactivate 2>$null
 
